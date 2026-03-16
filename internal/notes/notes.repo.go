@@ -1,0 +1,67 @@
+package notes
+
+import (
+	"context"
+	"fmt"
+	"time"
+
+	"go.mongodb.org/mongo-driver/mongo"
+)
+
+/*
+
+repo is nothing but our data access layer , which means all the functions which are going to directly interact with our db like find , create etc
+are going to be kept here
+
+*/
+
+type NotesRepo struct {
+	collection *mongo.Collection
+}
+
+func NewNotesRepo(db *mongo.Database) *NotesRepo {
+
+	return &NotesRepo{
+
+		collection: db.Collection("notes"),
+	}
+
+}
+
+/*
+
+Here we are following the concept of parent and child content, what we usually do is , we define context.Background() as our parent context
+Nut now here we are taking parent context as the params which we are passing inside the context.Withtimeout() and thats how we are defining
+5 seconds of timeout  this is extra security and  we know it is not a good practice to define parent context again and again
+if we already have a parent context , so thats why using this approach
+
+*/
+
+/*
+In Simple words
+
+We derive a child context from the parent context using context.WithTimeout.
+This child context will automatically be cancelled if:
+1. The parent context is cancelled, or
+2. The timeout of 5 seconds is reached.
+
+This ensures that the database operation does not run indefinitely
+and is bounded by a maximum execution time.
+*/
+
+func (r *NotesRepo) CreateNote(parentCtx context.Context, note Note) (Note, error) {
+
+	childCtx, cancel := context.WithTimeout(parentCtx, time.Second*5)
+
+	defer cancel()
+
+	_, err := r.collection.InsertOne(childCtx, note) //now here we will pass the child context which we generated with the help of parent context , because child content has the 5 seconds duration limit , if something wrong happens we wil cancel the operation.
+
+	if err != nil {
+
+		return Note{}, fmt.Errorf("Failed to create the note")
+
+	}
+
+	return note, nil
+}
