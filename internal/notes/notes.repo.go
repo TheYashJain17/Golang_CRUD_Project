@@ -5,7 +5,9 @@ import (
 	"fmt"
 	"time"
 
+	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
+	"go.mongodb.org/mongo-driver/mongo/options"
 	"go.mongodb.org/mongo-driver/v2/bson"
 )
 
@@ -98,5 +100,26 @@ func (r *NotesRepo) ListNotes(parentCtx context.Context) ([]Note, error) {
 	}
 
 	return notes, nil
+
+}
+
+func (r *NotesRepo) ListNoteById(parentCtx context.Context, id primitive.ObjectID) (Note, error) {
+
+	ctx, cancel := context.WithTimeout(parentCtx, time.Second*5)
+
+	defer cancel()
+
+	filter := bson.M{"_id": id} //using _id because inside our note model under bson we have mentioned id as _id so it would be saved as _id thats why taking _id here.
+
+	var note Note
+
+	if err := r.collection.FindOne(ctx, filter, options.FindOne()).Decode(&note); //here findone doesnt returns a cursor like find command , its only returns a single document thats why using options as 3 parameter adn decoding that with the help of variable we made above , obviously passing pointer value because want to store the data inside the variable we made.
+	err != nil {
+
+		return Note{}, fmt.Errorf("Getting error in finding document: %w", err)
+
+	}
+
+	return note, nil
 
 }
