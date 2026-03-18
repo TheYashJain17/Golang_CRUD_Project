@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"go.mongodb.org/mongo-driver/mongo"
+	"go.mongodb.org/mongo-driver/v2/bson"
 )
 
 /*
@@ -64,4 +65,38 @@ func (r *NotesRepo) CreateNote(parentCtx context.Context, note Note) (Note, erro
 	}
 
 	return note, nil
+}
+
+func (r *NotesRepo) ListNotes(parentCtx context.Context) ([]Note, error) {
+
+	ctx, cancel := context.WithTimeout(parentCtx, time.Second*5)
+
+	defer cancel()
+
+	// var requestedData Note;
+
+	filter := bson.M{} //bson.M is a map which is used to create filter for passing in the below query which mongo filter expects , this is a empty filter.
+
+	cursor, err := r.collection.Find(ctx, filter) //this find returns cursor which is like a iterator over the matching documents.
+
+	if err != nil {
+
+		fmt.Println(err)
+
+		return nil, fmt.Errorf("Finding notes failed %W", err)
+
+	}
+
+	defer cursor.Close(ctx) //cursor must be called after the use to avoid any kind of leaks.
+
+	var notes []Note
+
+	if err := cursor.All(ctx, &notes); err != nil { //so cursor.All will read all the documents and will decode as per our struct which we stored inside notes variable
+
+		return nil, fmt.Errorf("Decoding notes failed %W", err)
+
+	}
+
+	return notes, nil
+
 }
