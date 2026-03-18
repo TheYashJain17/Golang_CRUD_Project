@@ -102,3 +102,58 @@ func (h *Handler) ListNotes(c *gin.Context) {
 	})
 
 }
+
+func (h *Handler) GetNoteById(c *gin.Context) {
+
+	id := c.Param("id")
+
+	if id == "" {
+
+		c.JSON(http.StatusBadRequest, gin.H{
+
+			"success": false,
+			"message": "failed",
+			"error":   "please provide id of the note",
+		})
+
+		return
+	}
+
+	objectId, err := primitive.ObjectIDFromHex(id) //this will convert the string into mongo object id type
+
+	if err != nil {
+
+		c.JSON(http.StatusBadRequest, gin.H{
+
+			"success": false,
+			"message": "failed",
+			"error":   "invalid id",
+		})
+
+		return
+
+	}
+
+	note, err := h.repo.ListNoteById(c.Request.Context(), objectId)
+
+	if err != nil {
+
+		c.JSON(http.StatusBadRequest, gin.H{
+
+			"success": false,
+			"message": "failed",
+			"error":   err,
+		})
+
+		return
+
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+
+		"success": true,
+		"message": "success",
+		"data":    note,
+	})
+
+}
