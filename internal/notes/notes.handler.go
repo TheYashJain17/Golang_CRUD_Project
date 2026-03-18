@@ -74,3 +74,31 @@ func (h *Handler) CreateNote(c *gin.Context) {
 		"data":    created,
 	})
 }
+
+func (h *Handler) ListNotes(c *gin.Context) {
+
+	ctx := c.Request.Context()
+
+	notes, err := h.repo.ListNotes(ctx)
+
+	if err != nil {
+
+		c.JSON(http.StatusBadGateway, gin.H{
+
+			"success": false,
+			"message": "failed",
+			"error":   err,
+		})
+
+		return
+
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+
+		"success": true,
+		"message": "success",
+		"data":    notes,
+	})
+
+}
