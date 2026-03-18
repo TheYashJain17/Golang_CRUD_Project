@@ -20,9 +20,11 @@ func main() {
 
 	}
 
-	client, _, err := db.Connect(cfg) //now here we are establishing connection with the DB and passing the config file which we fetched above
+	client, database, err := db.Connect(cfg) //now here we are establishing connection with the DB and passing the config file which we fetched above
 
 	if err != nil {
+
+		fmt.Println(err)
 
 		log.Fatalf("DB Error")
 
@@ -38,7 +40,7 @@ func main() {
 
 	}()
 
-	router := server.NewRouter() //now finally here creating a new router
+	router := server.NewRouter(database) //now finally here creating a new router
 
 	addr := fmt.Sprintf(":%s", cfg.ServerPort) //fetching the port from the loaded config.
 

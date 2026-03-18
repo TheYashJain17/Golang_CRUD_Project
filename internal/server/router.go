@@ -1,12 +1,14 @@
 package server
 
 import (
+	"golangcrudproject/internal/notes"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+	"go.mongodb.org/mongo-driver/mongo"
 )
 
-func NewRouter() *gin.Engine {
+func NewRouter(db *mongo.Database) *gin.Engine {
 
 	router := gin.Default()
 
@@ -19,6 +21,8 @@ func NewRouter() *gin.Engine {
 		})
 
 	})
+
+	notes.RegisterRoutes(router, db)
 
 	return router
 

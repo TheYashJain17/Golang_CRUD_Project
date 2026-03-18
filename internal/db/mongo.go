@@ -29,6 +29,8 @@ func Connect(cfg config.Config) (*mongo.Client, *mongo.Database, error) {
 
 	if err := client.Ping(ctx, nil); err != nil {
 
+		// fmt.Println(err)
+
 		return nil, nil, fmt.Errorf("mongo ping failed")
 
 	}
