@@ -19,6 +19,7 @@ func RegisterRoutes(r *gin.Engine, db *mongo.Database) {
 		notesGroup.POST("", h.CreateNote) //now here we will add single single methods like GET POST ETC and please follow the same syntax , like curly braces should be in next line like did here else will get error
 		notesGroup.GET("", h.ListNotes)
 		notesGroup.GET("/:id", h.GetNoteById)
+		notesGroup.PUT("/:id", h.UpdateNoteById)
 
 	}
 

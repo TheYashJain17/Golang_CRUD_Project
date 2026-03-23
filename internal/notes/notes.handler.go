@@ -157,3 +157,73 @@ func (h *Handler) GetNoteById(c *gin.Context) {
 	})
 
 }
+
+func (h *Handler) UpdateNoteById(c *gin.Context) {
+
+	id := c.Param("id")
+
+	if id == "" {
+
+		c.JSON(http.StatusBadRequest, gin.H{
+
+			"success": false,
+			"message": "failed",
+			"error":   "please provide id of the note",
+		})
+
+		return
+	}
+
+	objId, err := primitive.ObjectIDFromHex(id)
+
+	if err != nil {
+
+		c.JSON(http.StatusBadRequest, gin.H{
+
+			"success": false,
+			"message": "failed",
+			"error":   "please provide valid id",
+		})
+
+		return
+
+	}
+
+	var req UpdateNoteRequest
+
+	if err := c.ShouldBindJSON(&req); err != nil {
+
+		c.JSON(http.StatusBadRequest, gin.H{
+
+			"success": false,
+			"message": "failed",
+			"error":   "please provide valid data to update note",
+		})
+
+		return
+
+	}
+
+	updated, err := h.repo.UpdateNote(c.Request.Context(), objId, req)
+
+	if err != nil {
+
+		c.JSON(http.StatusInternalServerError, gin.H{
+
+			"success": false,
+			"message": "failed",
+			"error":   "failed to update the note",
+		})
+
+		return
+
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+
+		"success": true,
+		"message": "success",
+		"data":    updated,
+	})
+
+}
