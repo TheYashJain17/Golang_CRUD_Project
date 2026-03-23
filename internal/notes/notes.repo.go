@@ -163,3 +163,29 @@ func (r *NotesRepo) UpdateNote(parentCtx context.Context, id primitive.ObjectID,
 	return updateNote, nil
 
 }
+
+func (r *NotesRepo) DeleteNote(parentCtx context.Context, id primitive.ObjectID) (bool, error) {
+
+	ctx, cancel := context.WithTimeout(parentCtx, time.Second*5)
+
+	defer cancel()
+
+	filter := bson.M{"_id": id}
+
+	res, err := r.collection.DeleteOne(ctx, filter)
+
+	if err != nil {
+
+		return false, fmt.Errorf("failed to delete the note %w", err)
+
+	}
+
+	if res.DeletedCount == 0 {
+
+		return false, fmt.Errorf("failed to delete the note %w", err)
+
+	}
+
+	return true, nil
+
+}
