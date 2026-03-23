@@ -227,3 +227,71 @@ func (h *Handler) UpdateNoteById(c *gin.Context) {
 	})
 
 }
+
+func (h *Handler) DeleteNote(c *gin.Context) {
+
+	id := c.Param("id")
+
+	if id == "" {
+
+		c.JSON(http.StatusBadRequest, gin.H{
+
+			"success": false,
+			"message": "failed",
+			"error":   "please provide id of the note",
+		})
+
+		return
+	}
+
+	objId, err := primitive.ObjectIDFromHex(id)
+
+	if err != nil {
+
+		c.JSON(http.StatusBadRequest, gin.H{
+
+			"success": false,
+			"message": "failed",
+			"error":   "please provide valid id",
+		})
+
+		return
+
+	}
+
+	res, err := h.repo.DeleteNote(c.Request.Context(), objId)
+
+	if err != nil {
+
+		c.JSON(http.StatusInternalServerError, gin.H{
+
+			"success": false,
+			"message": "failed",
+			"error":   "failed to delete the note",
+		})
+
+		return
+
+	}
+
+	if !res {
+
+		c.JSON(http.StatusNotFound, gin.H{
+
+			"success": false,
+			"message": "failed",
+			"error":   "note not found",
+		})
+
+		return
+
+	}
+
+	c.JSON(http.StatusNoContent, gin.H{
+
+		"success": true,
+		"message": "success",
+		"data":    "note deleted successfully",
+	})
+
+}
