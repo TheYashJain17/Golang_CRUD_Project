@@ -123,3 +123,43 @@ func (r *NotesRepo) ListNoteById(parentCtx context.Context, id primitive.ObjectI
 	return note, nil
 
 }
+
+func (r *NotesRepo) UpdateNote(parentCtx context.Context, id primitive.ObjectID, note UpdateNoteRequest) (Note, error) {
+
+	ctx, cancel := context.WithTimeout(parentCtx, time.Second*5)
+
+	defer cancel()
+
+	idInterface := bson.M{"_id": id}
+
+	updateInterface := bson.M{
+
+		"$set": bson.M{
+
+			"title":     note.Title,
+			"content":   note.Content,
+			"pinned":    note.Pinned,
+			"UpdatedAt": time.Now().UTC(),
+		},
+	}
+
+	after := options.After //this will help us the get the document as it would be after update.
+
+	opts := options.FindOneAndUpdateOptions{ //now this one will help us in getting the actual document which would look after update and we will use the after we created inside this.
+
+		ReturnDocument: &after,
+	}
+
+	var updateNote Note
+
+	err := r.collection.FindOneAndUpdate(ctx, idInterface, updateInterface, &opts).Decode(updateNote)
+
+	if err != nil {
+
+		return Note{}, fmt.Errorf("Update note failed %w", err)
+
+	}
+
+	return updateNote, nil
+
+}
